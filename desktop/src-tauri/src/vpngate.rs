@@ -30,7 +30,12 @@ impl VgServer {
     }
 }
 
-const URLS: [&str; 2] = ["https://www.vpngate.net/api/iphone/", "http://www.vpngate.net/api/iphone/"];
+// Primeiro o espelho na Vercel (HTTPS, com cache, passa por redes que bloqueiam vpngate.net)
+const URLS: [&str; 3] = [
+    "https://rtecvpn.vercel.app/api/vpngate",
+    "https://www.vpngate.net/api/iphone/",
+    "http://www.vpngate.net/api/iphone/",
+];
 
 pub fn fetch() -> Result<(Vec<VgServer>, String), String> {
     let mut last = String::from("lista vazia");

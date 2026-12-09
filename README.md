@@ -11,7 +11,7 @@ VPN gratuita e de código aberto. Já vem com **centenas de servidores gratuitos
 | `server/` | Scripts que instalam o WireGuard num servidor Linux e criam clientes com QR code |
 | `android/` | App Android (Kotlin) |
 | `desktop/` | App para Windows, macOS e Linux (Tauri) |
-| `site/` | Página de download publicada no GitHub Pages: https://rafanunesran.github.io/RTecVPN/ |
+| `site/` | Página de download publicada na Vercel (https://rtecvpn.vercel.app) e no GitHub Pages (https://rafanunesran.github.io/RTecVPN/), com a API `/api/vpngate` (espelho da lista do VPN Gate usado pelos apps) e `/api/release` |
 
 ## Funcionalidades do app Android
 
@@ -77,6 +77,16 @@ git tag v0.1.0 && git push origin v0.1.0
 O workflow `Release` gera todos os instaladores e o APK e publica no GitHub Releases. Para o APK ter assinatura fixa (necessário para atualizar o app sem desinstalar), crie os secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`; sem eles o APK sai assinado com chave de debug.
 
 A configuração gerada também funciona no app oficial do WireGuard, em qualquer sistema.
+
+## Vercel
+
+O projeto `rtecvpn` na Vercel usa a pasta `site/` como raiz e publica sozinho a cada push na `main`:
+
+- https://rtecvpn.vercel.app — página de download
+- https://rtecvpn.vercel.app/api/vpngate — espelho da lista de servidores gratuitos (cache de 10 min na CDN). Os apps tentam este endereço primeiro e, se falhar, buscam direto no VPN Gate.
+- https://rtecvpn.vercel.app/api/release — última versão do GitHub com cache (evita o limite da API do GitHub)
+
+O túnel em si não roda na Vercel: ela só executa funções curtas por HTTP e não aceita tráfego UDP nem conexões longas. O tráfego da VPN vai para os servidores do VPN Gate ou para o seu servidor WireGuard.
 
 ## Página de download
 

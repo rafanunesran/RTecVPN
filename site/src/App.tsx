@@ -1,5 +1,5 @@
 // Página de download do RTecVPN. Design gerado no Lovable ("RTecVPN Landing Page")
-// e portado para um SPA Vite estático para o GitHub Pages.
+// e portado para um SPA Vite estático (publicado na Vercel e no GitHub Pages).
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Github, Download, Shield, Zap, Server, Wifi, MonitorSmartphone, Code2, Lock,
@@ -9,7 +9,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 const REPO = "https://github.com/rafanunesran/RTecVPN";
 const RELEASES = `${REPO}/releases`;
-const API = "https://api.github.com/repos/rafanunesran/RTecVPN/releases/latest";
+const GITHUB_API = "https://api.github.com/repos/rafanunesran/RTecVPN/releases/latest";
+// Na Vercel a página usa a própria API (com cache); no GitHub Pages consulta o GitHub direto.
+const API = location.hostname.endsWith("github.io") ? GITHUB_API : "/api/release";
 const INSTALL_CMD = [
   "git clone https://github.com/rafanunesran/RTecVPN.git",
   "cd RTecVPN/server",
@@ -43,8 +45,10 @@ const fmtSize = (b: number) => (b > 1e6 ? `${(b / 1048576).toFixed(1)} MB` : `${
 function useRelease() {
   const [state, setState] = useState<{ release: Release | null; loading: boolean }>({ release: null, loading: true });
   useEffect(() => {
-    fetch(API, { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+    const get = (url: string) =>
+      fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then((r) => (r.ok ? r.json() : Promise.reject()));
+    get(API)
+      .catch(() => (API === GITHUB_API ? Promise.reject() : get(GITHUB_API)))
       .then((release: Release) => setState({ release, loading: false }))
       .catch(() => setState({ release: null, loading: false }));
   }, []);

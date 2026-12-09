@@ -34,7 +34,12 @@ fun flagOf(code: String): String =
     if (code.length != 2) "🌐" else code.uppercase().map { Character.toChars(0x1F1E6 + (it - 'A')).concatToString() }.joinToString("")
 
 object VpnGate {
-    private val urls = listOf("https://www.vpngate.net/api/iphone/", "http://www.vpngate.net/api/iphone/")
+    // Primeiro o espelho na Vercel (HTTPS, com cache, passa por redes que bloqueiam vpngate.net)
+    private val urls = listOf(
+        "https://rtecvpn.vercel.app/api/vpngate",
+        "https://www.vpngate.net/api/iphone/",
+        "http://www.vpngate.net/api/iphone/",
+    )
 
     private fun cacheFile(context: Context) = File(context.filesDir, "vpngate.csv")
 
